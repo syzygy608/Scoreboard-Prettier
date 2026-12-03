@@ -7,9 +7,9 @@ const compactHeader = '@media (max-width: 740px)';
 const reducedMotion = '@media (prefers-reduced-motion: reduce)';
 
 const violet = stylex.createTheme(order, {
-  border: '#675389',
-  paper: '#382b53',
-  ink: '#ddcbfb',
+  border: '#c1afd9',
+  paper: '#f0e7fa',
+  ink: '#604483',
 });
 
 const scan = stylex.keyframes({
@@ -20,7 +20,8 @@ const scan = stylex.keyframes({
 const styles = stylex.create({
   body: {
     margin: 0, minWidth: 320, minHeight: '100vh',
-    backgroundColor: theme.canvas, color: theme.ink, fontFamily: theme.font, colorScheme: 'dark',
+    backgroundColor: theme.canvas, backgroundImage: theme.canvasGradient,
+    color: theme.ink, fontFamily: theme.font, colorScheme: 'light',
   },
   header: {
     backgroundColor: theme.night,
@@ -42,7 +43,7 @@ const styles = stylex.create({
   },
   brandMark: {
     display: 'grid', placeItems: 'center', width: 31, height: 31,
-    color: theme.nightInk, backgroundColor: theme.accentFill, borderRadius: 7,
+    color: theme.ink, backgroundColor: theme.nightFocus, borderRadius: 7,
   },
   nav: {
     display: 'flex', alignItems: 'center', gap: 4,
@@ -60,6 +61,7 @@ const styles = stylex.create({
     outlineStyle: 'solid', outlineWidth: { default: 0, ':focus-visible': 2 }, outlineColor: theme.focus,
     outlineOffset: { default: 0, ':focus-visible': 3 },
   },
+  nightFocus: { outlineColor: theme.nightFocus },
   connection: {
     display: 'inline-flex', alignItems: 'center', justifySelf: 'end', gap: 7,
     whiteSpace: 'nowrap', borderWidth: 1, borderStyle: 'solid', borderColor: theme.nightLine, borderRadius: 5,
@@ -67,8 +69,8 @@ const styles = stylex.create({
     gridColumn: { default: 'auto', [compactHeader]: '2' },
     gridRow: { default: 'auto', [compactHeader]: '1' },
   },
-  online: { color: '#a6edcb' },
-  offline: { color: '#ffc7d0' },
+  online: { color: '#c4eedc' },
+  offline: { color: '#ffb4c2' },
   dot: {
     display: 'inline-block', width: 6, height: 6, flexShrink: 0,
     borderRadius: '50%', backgroundColor: 'currentColor',
@@ -80,15 +82,15 @@ const styles = stylex.create({
     flexDirection: { default: 'row', [phone]: 'column' },
     gap: { default: 18, [phone]: 10 },
     padding: { default: '16px 20px', [phone]: '12px 13px' },
-    borderRadius: 8, color: theme.nightInk, backgroundColor: theme.night,
-    borderInlineStartWidth: 4, borderInlineStartStyle: 'solid', borderInlineStartColor: theme.focus,
+    borderRadius: 8, color: theme.ink, backgroundColor: theme.nightFocus,
+    backgroundImage: theme.candyGradient,
   },
   contestIdentity: { minWidth: 0 },
   pageHeading: {
     margin: 0, fontSize: 'clamp(1.2rem, 2.6vw, 1.83rem)',
     fontWeight: 750, lineHeight: 1.2, overflowWrap: 'anywhere',
   },
-  contestName: { margin: '5px 0 0', color: theme.nightMuted, fontSize: '.875rem', overflowWrap: 'anywhere' },
+  contestName: { margin: '5px 0 0', color: theme.ink, fontSize: '.875rem', overflowWrap: 'anywhere' },
   contestClock: {
     display: 'flex', alignItems: 'center', gap: 9, flexShrink: 0,
     padding: '7px 10px', borderWidth: 1, borderStyle: 'solid', borderColor: theme.nightLine, borderRadius: 6,
@@ -176,9 +178,9 @@ const styles = stylex.create({
     borderInlineStartWidth: 3, borderInlineStartStyle: 'solid', borderInlineStartColor: verdict.rejectedLine,
     borderBottomWidth: { default: 1, ':last-child': 0 }, borderBottomStyle: 'solid', borderBottomColor: theme.line,
   },
-  acceptedEntry: { borderInlineStartColor: '#39a379' },
+  acceptedEntry: { borderInlineStartColor: verdict.acceptedLine },
   sealedEntry: { borderInlineStartColor: verdict.sealedLine },
-  pendingEntry: { borderInlineStartColor: '#d19936' },
+  pendingEntry: { borderInlineStartColor: verdict.pendingLine },
   problem: {
     boxSizing: 'border-box', display: 'grid', placeItems: 'center', minHeight: 27,
     borderWidth: 1, borderStyle: 'solid', borderColor: order.border, borderRadius: 5, backgroundColor: order.paper,
@@ -222,7 +224,7 @@ const styles = stylex.create({
   },
   progressFill: (width: string) => ({
     display: 'block', width, height: '100%', borderRadius: 6,
-    backgroundColor: '#b97e1c',
+    backgroundColor: verdict.pendingLine,
     transition: { default: 'width .25s ease', [reducedMotion]: 'none' },
   }),
   progressScan: {
@@ -257,11 +259,11 @@ const styles = stylex.create({
   celebration: {
     display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr) auto', alignItems: 'center', gap: 10,
     padding: 11, borderWidth: 1, borderStyle: 'solid', borderColor: theme.nightLine, borderRadius: 8, color: theme.nightInk, backgroundColor: theme.night,
-    boxShadow: '0 8px 24px #121e3333',
+    boxShadow: '0 8px 24px #30253733',
   },
   celebrationName: { overflowWrap: 'anywhere' },
   celebrationDesc: { marginTop: 3, color: theme.nightMuted, fontSize: '.82rem' },
-  celebrationVerdict: { color: '#a6edcb', fontFamily: theme.font, fontVariantNumeric: 'tabular-nums', fontSize: '1rem', fontWeight: 750 },
+  celebrationVerdict: { color: '#c4eedc', fontFamily: theme.font, fontVariantNumeric: 'tabular-nums', fontSize: '1rem', fontWeight: 750 },
   placeholder: { display: 'grid', justifyItems: 'center', gap: 16, padding: '66px 15px', textAlign: 'center' },
   placeholderHeading: { margin: 0, color: theme.ink, fontFamily: theme.font, fontSize: 'clamp(2rem, 5vw, 3.15rem)' },
   footer: {
@@ -321,9 +323,9 @@ export const ui = {
   placeholderHeading: stylex.attrs(styles.placeholderHeading),
   footer: stylex.attrs(styles.footer),
   headerFrame: stylex.attrs(styles.frame, styles.headerInner),
-  brand: stylex.attrs(styles.brand, styles.focus),
+  brand: stylex.attrs(styles.brand, styles.focus, styles.nightFocus),
   main: stylex.attrs(styles.frame, styles.main),
-  navLink: (current: boolean) => stylex.attrs(styles.navLink, styles.focus, current && styles.navCurrent),
+  navLink: (current: boolean) => stylex.attrs(styles.navLink, styles.focus, styles.nightFocus, current && styles.navCurrent),
   connection: (active: boolean, failed: boolean) => stylex.attrs(styles.connection, active && styles.online, failed && styles.offline),
   panel: stylex.attrs(styles.panel, styles.clippingPanel),
   stat: stylex.attrs(styles.stat),

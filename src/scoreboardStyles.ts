@@ -19,10 +19,10 @@ const flashPulses = 2;
 export const revealFlashMs = flashPulseMs * flashPulses;
 
 const cellFlash = stylex.keyframes({
-  '0%, 100%': { backgroundColor: '#a46724', color: '#fff3cc', boxShadow: 'inset 0 0 0 2px #e7b456' },
+  '0%, 100%': { backgroundColor: '#fad0c4', boxShadow: 'inset 0 0 0 2px #b85c74' },
   '50%': {
-    backgroundColor: '#ffe16c', color: '#523307',
-    boxShadow: 'inset 0 0 0 2px #fff4ab, 0 0 0 2px #c4872f, 0 0 18px #d99429',
+    backgroundColor: '#fbc2eb',
+    boxShadow: 'inset 0 0 0 2px #fff7fc, 0 0 0 2px #8a5898, 0 0 18px #a18cd1',
   },
 });
 
@@ -95,7 +95,7 @@ const styles = stylex.create({
   rank: { position: 'sticky', left: 0, zIndex: 1, textAlign: 'center' },
   team: {
     position: 'sticky', left: { default: rankWidth, [phone]: compactRankWidth }, zIndex: 1,
-    textAlign: 'left', boxShadow: '1px 0 #34435e',
+    textAlign: 'left', boxShadow: `1px 0 ${theme.line}`,
   },
   score: { textAlign: 'center', fontVariantNumeric: 'tabular-nums' },
   solved: { color: theme.accent, fontFamily: theme.font, fontVariantNumeric: 'tabular-nums', fontWeight: 700 },
@@ -119,10 +119,10 @@ const styles = stylex.create({
     fontFamily: theme.font, fontVariantNumeric: 'tabular-nums', fontSize: '.8rem', fontWeight: 650,
   },
   resultTime: { fontSize: '.71rem' },
-  spotlight: { boxShadow: 'inset 0 0 0 2px #d8a951, 0 0 0 1px #9c6b33' },
+  spotlight: { boxShadow: 'inset 0 0 0 2px #b85c74, 0 0 0 1px #8a5898' },
   flashing: {
-    backgroundColor: '#ffdb78',
-    color: '#523307',
+    backgroundColor: '#fad0c4',
+    color: theme.ink,
     animationName: { default: cellFlash, [reducedMotion]: 'none' },
     animationDuration: flashPulseMs + 'ms',
     animationIterationCount: flashPulses,
