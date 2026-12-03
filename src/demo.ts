@@ -1,4 +1,4 @@
-import { clock, sortOrders, type ProblemResult, type Ranking, type Snapshot, type Submission } from './model';
+import { clock, emptyProblemResult, sortOrders, type ProblemResult, type Ranking, type Snapshot, type Submission } from './model';
 import type { ResolverData, Reveal } from './resolver';
 
 type DemoTeam = Omit<Ranking, 'penalty' | 'problems'> & { penalty: number };
@@ -16,7 +16,6 @@ const teams: DemoTeam[] = [
 
 const problems = Array.from('ABCDEFGHIJKL', label => ({ id: label, label, name: null }));
 const solvedProblems = ['ABCDEGI', 'ABCDGH', 'ABCDEG', 'ABCDEG', 'ABCDE', 'ABCDF', 'ABDE', 'ABDF'];
-const emptyResult: ProblemResult = { judged: 0, pending: 0, solved: false, firstToSolve: false, time: null, runtime: null };
 
 function submission(id: number, team: DemoTeam, problem: string, language: string, time: string, verdict: string | null, completed: number, total: number): Submission {
   return { id: String(id), teamId: team.id, team: team.name, sortOrder: team.sortOrder, hidden: team.hidden, problem, language, time, verdict, verdictName: null, judgementId: String(id), completed, total };
@@ -52,7 +51,7 @@ export function createDemo() {
         remainingTime -= time;
         remainingProblems--;
       }
-      return [id, { ...emptyResult, judged: 1, solved: true, time }];
+      return [id, { ...emptyProblemResult, judged: 1, solved: true, time }];
     }));
     return { ...team, problems: cells };
   });
@@ -61,7 +60,7 @@ export function createDemo() {
   for (const entry of submissions) {
     const team = rankings.find(row => row.id === entry.teamId);
     if (!team || entry.verdict === 'AC') continue;
-    team.problems[entry.problem] = { ...emptyResult, judged: entry.verdict ? 1 : 0, pending: entry.verdict ? 0 : 1 };
+    team.problems[entry.problem] = { ...emptyProblemResult, judged: entry.verdict ? 1 : 0, pending: entry.verdict ? 0 : 1 };
   }
   for (const problem of problems) {
     const first = rankings
@@ -93,7 +92,7 @@ export function createDemo() {
     submissions = [entry, ...submissions.filter((entry, index) => index < 39 || !entry.verdict)];
     rankings = rankings.map(row => {
       if (row.id !== entry.teamId) return row;
-      const current = row.problems[entry.problem] ?? emptyResult;
+      const current = row.problems[entry.problem] ?? emptyProblemResult;
       if (current.solved) return row;
       return { ...row, problems: { ...row.problems, [entry.problem]: { ...current, pending: current.pending + 1 } } };
     });
@@ -112,7 +111,7 @@ export function createDemo() {
       const groupRanks = sortOrders.map(() => 0);
       rankings = rankings.map(team => {
         if (team.id !== entry.teamId) return team;
-        const current = team.problems[entry.problem] ?? emptyResult;
+        const current = team.problems[entry.problem] ?? emptyProblemResult;
         if (current.solved) return team;
         const accepted = outcome === 'AC';
         const firstToSolve = accepted && !firstSolves.has(entry.problem);
@@ -151,7 +150,7 @@ export function createResolverDemo(): ResolverData {
     if (!answer) return team;
     const cells = { ...team.problems };
     for (const problem of frozen.problems) {
-      const before = cells[problem.id] ?? emptyResult;
+      const before = cells[problem.id] ?? emptyProblemResult;
       const after = answer.problems[problem.id];
       if (!after || before.solved || after.judged === before.judged) continue;
       cells[problem.id] = { ...before, pending: Math.max(1, after.judged - before.judged) };

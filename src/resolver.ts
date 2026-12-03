@@ -45,9 +45,7 @@ export function nextReveal(data: ResolverData, frame: ResolverFrame) {
   return null;
 }
 
-export function advanceResolver(data: ResolverData, frame: ResolverFrame): ResolverFrame {
-  const reveal = nextReveal(data, frame);
-  if (!reveal) return frame;
+export function advanceResolver(data: ResolverData, frame: ResolverFrame, reveal: Reveal): ResolverFrame {
   const ranked = rankTogether(frame.rankings.map(team => {
     if (team.id !== reveal.teamId) return team;
     return {

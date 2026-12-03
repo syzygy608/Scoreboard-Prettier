@@ -3,16 +3,16 @@
   import Icon from './Icon.svelte';
   import { board } from './scoreboardStyles';
   import { ui } from './styles';
-  import type { BoardProblem, ProblemResult, Ranking, SortOrder } from './model';
+  import { emptyProblemResult, formatNumber, type BoardProblem, type ProblemResult, type Ranking, type SortOrder } from './model';
 
-  let { groups, problems, moves = {}, reducedMotion = false, runtimeScoring = false, showOrder = false, sealed = false, spotlight, flashing = false, onRevealEnd }: {
+  let { groups, problems, moves = {}, reducedMotion = false, runtimeScoring = false, showOrder = false, mode = 'live', spotlight, flashing = false, onRevealEnd }: {
     groups: { order: SortOrder | null; teams: Ranking[] }[];
     problems: BoardProblem[];
     moves?: Record<string, number>;
     reducedMotion?: boolean;
     runtimeScoring?: boolean;
     showOrder?: boolean;
-    sealed?: boolean;
+    mode?: 'live' | 'frozen' | 'resolving';
     spotlight?: { teamId: string; problemId: string } | null;
     flashing?: boolean;
     onRevealEnd?: () => void;
@@ -39,40 +39,58 @@
     });
   });
 
-  const number = new Intl.NumberFormat('zh-TW');
-  const legend = $derived([
-    { key: 'first', label: '首解' },
-    { key: 'passed', label: '通過' },
-    { key: 'pending', label: sealed ? '待揭曉' : '評測中' },
-    { key: 'failed', label: '未通過' },
-  ] as const);
+  const legend = {
+    first: '首解', passed: '通過', pending: '評測中', sealed: '待揭曉', failed: '未通過', empty: '未提交',
+  } as const;
+  type ResultKind = keyof typeof legend;
+  const legendItems = Object.keys(legend) as ResultKind[];
+  const visibleLegend = $derived(legendItems.filter(kind =>
+    (kind !== 'sealed' || mode !== 'live') && (kind !== 'pending' || mode !== 'resolving'),
+  ));
 
-  function resultState(result: ProblemResult | undefined) {
-    if (result?.solved) return result.firstToSolve ? 'first' : 'passed';
-    if (result?.pending) return 'pending';
-    if (result?.judged) return 'failed';
+  function resultKind(result: ProblemResult, waiting: number): ResultKind {
+    if (result.solved) return result.firstToSolve ? 'first' : 'passed';
+    if (waiting) return 'sealed';
+    if (result.pending) return 'pending';
+    if (result.judged) return 'failed';
     return 'empty';
   }
 
-  function resultLabel(result: ProblemResult | undefined, kind: string) {
-    if (!result || kind === 'empty') return '尚未提交';
-    const outcome = legend.find(item => item.key === kind)?.label;
-    const details = [outcome, '已評測 ' + result.judged + ' 筆'];
-    if (result.pending) details.push((sealed ? '封榜後 ' : '評測中 ') + result.pending + ' 筆');
-    if (result.solved && result.time !== null) details.push('通過時間 ' + number.format(result.time));
-    if (result.solved && result.runtime !== null) details.push('執行時間 ' + number.format(result.runtime) + ' 秒');
-    return details.join('，');
+  function describeResult(result = emptyProblemResult) {
+    const waiting = mode === 'resolving' ? result.pending : result.sealed ?? 0;
+    const pending = mode === 'resolving' ? 0 : result.pending;
+    const kind = resultKind(result, waiting);
+    if (kind === 'empty') return { kind, label: '尚未提交', value: '·' };
+
+    const details: string[] = [legend[kind], '已評測 ' + result.judged + ' 筆'];
+    if (pending) details.push('評測中 ' + pending + ' 筆');
+    if (waiting) details.push('封榜後 ' + waiting + ' 筆');
+    if (result.solved && result.time !== null) details.push('通過時間 ' + formatNumber(result.time));
+    if (result.solved && result.runtime !== null) details.push('執行時間 ' + formatNumber(result.runtime) + ' 秒');
+
+    const label = details.join('，');
+    if (result.solved) {
+      const time = runtimeScoring ? result.runtime ?? result.time : result.time ?? result.runtime;
+      return { kind, label, value: result.judged, detail: time === null ? undefined : formatNumber(time) };
+    }
+    if (waiting || pending) {
+      const judged = result.judged ? result.judged + ' + ' : '';
+      const value = judged + '?' + (waiting || pending);
+      return { kind, label, value, detail: waiting && pending ? '評測 ' + pending : undefined };
+    }
+    return { kind, label, value: '−' + result.judged };
   }
 </script>
 
-<div {...board.legend} aria-label="題目狀態圖例">
-  {#each legend as item (item.key)}
-    <span {...board.legendLabel}><span {...board.result(item.key, true)} data-result={item.key}></span>{item.label}</span>
-  {/each}
-  <span {...board.legendLabel}><span {...board.result('empty', true)} data-result="empty"></span>未提交</span>
-</div>
+{#if problems.length}
+  <div {...board.legend} aria-label="題目狀態圖例">
+    {#each visibleLegend as kind (kind)}
+      <span {...board.legendLabel}><span {...board.result(kind, true)} data-result={kind}></span>{legend[kind]}</span>
+    {/each}
+  </div>
+{/if}
 <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users can scroll the standings.) -->
-<div {...board.scroll} bind:this={scrollContainer} role="region" aria-label="計分板，可橫向捲動" tabindex="0">
+<div {...board.scroll} bind:this={scrollContainer} role="region" aria-label="計分板，可橫向捲動" data-standings-scroll tabindex="0">
   <table {...board.table(problems.length)}>
     <colgroup>
       <col {...board.rankColumn} /><col /><col {...board.solvedColumn} /><col {...board.penaltyColumn} />
@@ -98,7 +116,7 @@
           <tr>
             <th {...board.groupHeader} scope="rowgroup" colspan={4 + problems.length}>
               <span {...ui.chip(group.order)} data-order={group.order}>Sort order {group.order}</span>
-              <span {...board.groupCount}>{number.format(group.teams.length)} 隊</span>
+              <span {...board.groupCount}>{formatNumber(group.teams.length)} 隊</span>
             </th>
           </tr>
         {/if}
@@ -119,33 +137,25 @@
                 </span>
               {/if}
             </th>
-            <td {...board.cell('solved', raised)}>{number.format(team.solved)}</td>
+            <td {...board.cell('solved', raised)}>{formatNumber(team.solved)}</td>
             <td {...board.cell('penalty', raised)}>
-              {#if runtimeScoring && team.runtime != null}{number.format(team.runtime)}
-              {:else if team.penalty !== null}{number.format(team.penalty)}
+              {#if runtimeScoring && team.runtime != null}{formatNumber(team.runtime)}
+              {:else if team.penalty !== null}{formatNumber(team.penalty)}
               {:else}—{/if}
             </td>
             {#each problems as problem (problem.id)}
-              {@const result = team.problems[problem.id]}
-              {@const kind = resultState(result)}
-              {@const description = resultLabel(result, kind)}
+              {@const result = describeResult(team.problems[problem.id])}
               {@const highlighted = spotlight?.teamId === team.id && spotlight?.problemId === problem.id}
               {@const revealing = flashing && highlighted}
-              <td {...board.cell('problem', raised)} aria-label={description} title={description}
+              <td {...board.cell('problem', raised)} aria-label={result.label} title={result.label}
                 data-revealing={revealing ? '' : undefined}>
-                <span {...board.result(kind, false, highlighted, revealing)} data-result={kind} aria-hidden="true"
+                <span {...board.result(result.kind, false, highlighted, revealing)} data-result={result.kind} aria-hidden="true"
                   onanimationend={revealing ? onRevealEnd : undefined}>
-                  {#if result?.solved}
-                    <strong>{result.judged}</strong>
-                    {#if result.time !== null || result.runtime !== null}
-                      <small {...board.resultTime}>{number.format(result.time ?? result.runtime ?? 0)}</small>
-                    {/if}
-                  {:else if result?.pending}
-                    <strong>{result.judged ? result.judged + ' + ' : ''}?{result.pending}</strong>
-                  {:else if result?.judged}
-                    <strong>−{result.judged}</strong>
+                  {#if result.kind === 'empty'}
+                    <span>{result.value}</span>
                   {:else}
-                    <span>·</span>
+                    <strong>{result.value}</strong>
+                    {#if result.detail}<small {...board.resultTime}>{result.detail}</small>{/if}
                   {/if}
                 </span>
               </td>

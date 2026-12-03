@@ -1,8 +1,19 @@
 import * as stylex from '@stylexjs/stylex';
-import { order, theme } from './theme.stylex';
+import { order, theme, verdict } from './theme.stylex';
 
 const phone = '@media (max-width: 600px)';
 const reducedMotion = '@media (prefers-reduced-motion: reduce)';
+const rankWidth = 49;
+const compactRankWidth = 38;
+const solvedWidth = 47;
+const compactSolvedWidth = 43;
+const scoreWidth = 80;
+const compactScoreWidth = 61;
+const problemWidth = 51;
+const compactProblemWidth = 44;
+const teamMinWidth = 166;
+const compactTeamMinWidth = 112;
+
 const flashPulseMs = 700;
 const flashPulses = 2;
 export const revealFlashMs = flashPulseMs * flashPulses;
@@ -18,34 +29,32 @@ const cellFlash = stylex.keyframes({
 const styles = stylex.create({
   panel: {
     boxSizing: 'border-box', marginTop: 17, overflow: 'hidden',
-    borderWidth: 1, borderStyle: 'solid', borderColor: '#c6a46c', borderRadius: 11,
-    backgroundColor: theme.paper, backgroundImage: theme.parchment,
-    boxShadow: 'inset 0 0 0 3px #a87b351c, 0 4px 14px #100b1660',
+    borderWidth: 1, borderStyle: 'solid', borderColor: theme.line, borderRadius: 8,
+    backgroundColor: theme.surface,
   },
   toolbar: {
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    flexWrap: { default: 'nowrap', [phone]: 'wrap' },
-    gap: 12, padding: { default: '15px 18px 10px', [phone]: '13px 12px 10px' },
+    flexWrap: 'wrap', gap: '8px 12px', padding: '12px',
   },
-  toolbarText: { margin: '4px 0 0', fontSize: '.86rem', fontWeight: 550, color: theme.muted },
+  toolbarText: { margin: '4px 0 0', fontSize: '.75rem', color: theme.muted },
   controls: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   views: {
     display: 'inline-flex', gap: 2, padding: 3,
-    borderWidth: 1, borderStyle: 'solid', borderColor: '#ceb189', borderRadius: 6, backgroundColor: '#ead5af',
+    borderWidth: 1, borderStyle: 'solid', borderColor: theme.line, borderRadius: 6, backgroundColor: theme.subtle,
   },
   choice: {
     padding: '4px 8px', borderWidth: 1, borderStyle: 'solid', borderColor: 'transparent', borderRadius: 4,
-    backgroundColor: { default: 'transparent', ':hover': '#efdcb9' },
-    color: '#66513e', whiteSpace: 'nowrap', cursor: 'pointer',
+    backgroundColor: { default: 'transparent', ':hover': theme.accentLight },
+    color: theme.muted, whiteSpace: 'nowrap', cursor: 'pointer',
     fontFamily: theme.font, fontSize: '.87rem', fontWeight: 700,
-    outlineStyle: 'solid', outlineWidth: { default: 0, ':focus-visible': 2 }, outlineColor: '#a16d3b',
+    outlineStyle: 'solid', outlineWidth: { default: 0, ':focus-visible': 2 }, outlineColor: theme.focus,
     outlineOffset: { default: 0, ':focus-visible': 2 },
   },
-  current: { borderColor: '#aa8351', backgroundColor: '#fcf0d7', color: '#513a2c' },
+  current: { borderColor: theme.line, backgroundColor: theme.surface, color: theme.accent },
   search: {
     display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, paddingInline: 9,
-    borderWidth: 1, borderStyle: 'solid', borderColor: '#cdb18b', borderRadius: 6, backgroundColor: '#fcf0d8', color: '#75573a',
-    outlineStyle: 'solid', outlineWidth: { default: 0, ':focus-within': 2 }, outlineColor: '#a16d3b',
+    borderWidth: 1, borderStyle: 'solid', borderColor: theme.line, borderRadius: 6, backgroundColor: theme.surface, color: theme.muted,
+    outlineStyle: 'solid', outlineWidth: { default: 0, ':focus-within': 2 }, outlineColor: theme.focus,
     outlineOffset: { default: 0, ':focus-within': 2 },
   },
   input: {
@@ -55,58 +64,58 @@ const styles = stylex.create({
   },
   legend: {
     display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '7px 13px',
-    padding: { default: '0 18px 12px', [phone]: '0 12px 11px' },
-    color: '#654f3d', fontSize: '.81rem', fontWeight: 650,
+    padding: '0 12px 10px',
+    color: theme.muted, fontSize: '.75rem', fontWeight: 650,
   },
   legendLabel: { display: 'inline-flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' },
   swatch: { width: 12, height: 12, borderRadius: 3, borderWidth: 1, borderStyle: 'solid' },
   scroll: {
-    overflow: 'auto', maxHeight: 'min(66vh, 690px)',
-    outlineStyle: 'solid', outlineWidth: { default: 0, ':focus-visible': 2 }, outlineColor: '#a16d3b',
+    overflow: 'auto', maxHeight: 'min(66vh, 700px)',
+    outlineStyle: 'solid', outlineWidth: { default: 0, ':focus-visible': 2 }, outlineColor: theme.focus,
     outlineOffset: { default: 0, ':focus-visible': -2 },
   },
   table: (minimumWidth: string, compactWidth: string) => ({
     tableLayout: 'fixed', width: { default: minimumWidth, [phone]: compactWidth },
     borderSpacing: 0, textAlign: 'left', fontSize: '.875rem',
   }),
-  rankColumn: { width: { default: 57, [phone]: 46 } },
-  solvedColumn: { width: 56 },
-  penaltyColumn: { width: 76 },
-  problemColumn: { width: 67 },
+  rankColumn: { width: { default: rankWidth, [phone]: compactRankWidth } },
+  solvedColumn: { width: { default: solvedWidth, [phone]: compactSolvedWidth } },
+  penaltyColumn: { width: { default: scoreWidth, [phone]: compactScoreWidth } },
+  problemColumn: { width: { default: problemWidth, [phone]: compactProblemWidth } },
   head: { position: 'sticky', top: 0, zIndex: 3 },
   heading: {
-    height: 41, padding: '5px 6px', textAlign: 'center', whiteSpace: 'nowrap',
-    borderBlockWidth: 1, borderBlockStyle: 'solid', borderBlockColor: '#d1b58a', backgroundColor: '#ead4ad',
-    color: '#5b412e', fontSize: '.79rem', fontWeight: 750,
+    height: 31, padding: '3px 4px', textAlign: 'center', whiteSpace: 'nowrap',
+    borderBlockWidth: 1, borderBlockStyle: 'solid', borderBlockColor: theme.line, backgroundColor: theme.subtle,
+    color: theme.ink, fontSize: '.79rem', fontWeight: 750,
   },
   cell: {
-    height: 47, padding: '4px 6px', borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: '#ddc8a7', backgroundColor: theme.paper,
+    height: 37, padding: '3px 5px', borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: theme.line, backgroundColor: theme.surface,
     transition: { default: 'background-color .25s ease', [reducedMotion]: 'none' },
   },
   rank: { position: 'sticky', left: 0, zIndex: 1, textAlign: 'center' },
   team: {
-    position: 'sticky', left: { default: 57, [phone]: 46 }, zIndex: 1,
-    textAlign: 'left', boxShadow: '1px 0 #d9c29d',
+    position: 'sticky', left: { default: rankWidth, [phone]: compactRankWidth }, zIndex: 1,
+    textAlign: 'left', boxShadow: '1px 0 #34435e',
   },
-  score: { textAlign: 'center' },
-  solved: { color: '#394c29', fontFamily: theme.font, fontVariantNumeric: 'tabular-nums', fontWeight: 700 },
-  penalty: { color: '#5e4e3e', fontFamily: theme.font, fontVariantNumeric: 'tabular-nums', fontWeight: 650 },
-  raised: { backgroundColor: '#e8e2b5' },
+  score: { textAlign: 'center', fontVariantNumeric: 'tabular-nums' },
+  solved: { color: theme.accent, fontFamily: theme.font, fontVariantNumeric: 'tabular-nums', fontWeight: 700 },
+  penalty: { color: theme.muted, fontFamily: theme.font, fontVariantNumeric: 'tabular-nums', fontWeight: 650 },
+  raised: { backgroundColor: theme.accentLight },
   groupHeader: {
-    height: 34, padding: '4px 12px', textAlign: 'left',
+    height: 23, padding: '4px 9px', textAlign: 'left',
     backgroundColor: order.paper, borderBottomWidth: 1, borderBottomStyle: 'solid', borderColor: order.border,
   },
   groupCount: { marginLeft: 7, color: order.ink, fontWeight: 650, fontSize: '.8rem' },
   problemLabel: {
     display: 'inline-grid', placeItems: 'center', minWidth: 24, minHeight: 23, paddingInline: 4,
-    boxSizing: 'border-box', borderWidth: 1, borderStyle: 'solid', borderColor: '#c9aa7c', borderRadius: 4, backgroundColor: '#f3e1be',
-    color: '#62492f', fontFamily: theme.font, fontSize: '.87rem', fontWeight: 750,
+    boxSizing: 'border-box', borderWidth: 1, borderStyle: 'solid', borderColor: theme.line, borderRadius: 4, backgroundColor: theme.surface,
+    color: theme.accent, fontFamily: theme.mono, fontSize: '.87rem', fontWeight: 750,
     whiteSpace: 'normal', overflowWrap: 'anywhere',
   },
-  problemCell: { padding: '4px 5px', textAlign: 'center' },
+  problemCell: { padding: '3px 3px', textAlign: 'center' },
   cellBox: {
     display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
-    gap: 2, minHeight: 37, borderWidth: 1, borderStyle: 'solid', borderRadius: 5,
+    gap: 1, minHeight: 32, borderWidth: 1, borderStyle: 'solid', borderRadius: 4,
     fontFamily: theme.font, fontVariantNumeric: 'tabular-nums', fontSize: '.8rem', fontWeight: 650,
   },
   resultTime: { fontSize: '.71rem' },
@@ -119,17 +128,19 @@ const styles = stylex.create({
     animationIterationCount: flashPulses,
     animationTimingFunction: 'ease-in-out',
   },
-  first: { backgroundColor: '#30524c', borderColor: '#3e5b47', color: '#fff0bb' },
-  passed: { backgroundColor: '#e2e8c7', borderColor: '#c5cfaa', color: '#39522e' },
-  pending: { backgroundColor: '#f4dfb0', borderColor: '#dfc392', color: '#7d4e21' },
-  failed: { backgroundColor: '#f0d8ca', borderColor: '#e1b8a8', color: '#843c2d' },
-  empty: { backgroundColor: '#eee0c9', borderColor: '#e8d7bd', color: '#88725c' },
+  first: { backgroundColor: verdict.first, borderColor: verdict.first, color: theme.nightInk },
+  passed: { backgroundColor: verdict.acceptedSurface, borderColor: verdict.acceptedLine, color: verdict.accepted },
+  pending: { backgroundColor: verdict.pendingSurface, borderColor: verdict.pendingLine, color: verdict.pending },
+  sealed: { backgroundColor: verdict.sealedSurface, borderColor: verdict.sealedLine, color: verdict.sealed },
+  failed: { backgroundColor: verdict.rejectedSurface, borderColor: verdict.rejectedLine, color: verdict.rejected },
+  empty: { backgroundColor: theme.subtle, borderColor: theme.line, color: theme.muted },
 });
 
 const resultStyles = {
   first: styles.first,
   passed: styles.passed,
   pending: styles.pending,
+  sealed: styles.sealed,
   failed: styles.failed,
   empty: styles.empty,
 };
@@ -156,7 +167,8 @@ export const board = {
   resultTime: stylex.attrs(styles.resultTime),
   choice: (current: boolean) => stylex.attrs(styles.choice, current && styles.current),
   table: (problemCount: number) => stylex.attrs(styles.table(
-    `max(100%, ${365 + problemCount * 67}px)`, `max(100%, ${315 + problemCount * 67}px)`,
+    `max(100%, ${rankWidth + teamMinWidth + solvedWidth + scoreWidth + problemCount * problemWidth}px)`,
+    `max(100%, ${compactRankWidth + compactTeamMinWidth + compactSolvedWidth + compactScoreWidth + problemCount * compactProblemWidth}px)`,
   )),
   heading: (column: 'rank' | 'team' | 'score' | 'problem') => stylex.attrs(
     styles.heading, column === 'rank' && styles.rank, column === 'team' && styles.team,

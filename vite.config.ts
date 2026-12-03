@@ -1,20 +1,30 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin, type ViteDevServer } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import stylex from '@stylexjs/unplugin';
-import { dashboardResponse } from './server/domjudge';
-import { readDOMjudgeEnv } from './server/environment';
+import { createDashboardHandler, dashboardEndpoints, resolverPinHeader } from './server/domjudge';
+import { readServerEnv } from './server/environment';
 
-const api = (env: ReturnType<typeof readDOMjudgeEnv>) => ({
-  name: 'scoreline-api',
-  configureServer(server) {
-    server.middlewares.use('/api/live', dashboardMiddleware(env, 'live'));
-    server.middlewares.use('/api/resolver', dashboardMiddleware(env, 'resolver'));
-  },
-  configurePreviewServer(server) {
-    server.middlewares.use('/api/live', dashboardMiddleware(env, 'live'));
-    server.middlewares.use('/api/resolver', dashboardMiddleware(env, 'resolver'));
-  },
-} satisfies import('vite').Plugin);
+function dashboardApi(): Plugin {
+  const readDashboard = createDashboardHandler(readServerEnv());
+  function register(server: Pick<ViteDevServer, 'middlewares'>) {
+    for (const [path, view] of dashboardEndpoints) {
+      server.middlewares.use(path, async (req, res) => {
+        const pin = req.headers[resolverPinHeader];
+        const response = await readDashboard({
+          method: req.method, view, pin: typeof pin === 'string' ? pin : undefined,
+          clientAddress: req.socket.remoteAddress,
+        });
+        res.writeHead(response.status, Object.fromEntries(response.headers));
+        res.end(await response.text());
+      });
+    }
+  }
+  return {
+    name: 'scoreline-api',
+    configureServer: register,
+    configurePreviewServer: register,
+  };
+}
 
 const stylexStylesheet = {
   name: 'scoreline-stylex-stylesheet',
@@ -27,21 +37,13 @@ const stylexStylesheet = {
       injectTo: 'head',
     }],
   },
-} satisfies import('vite').Plugin;
-
-function dashboardMiddleware(env: ReturnType<typeof readDOMjudgeEnv>, view: 'live' | 'resolver') {
-  return async (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) => {
-    const response = await dashboardResponse(env, req.method ?? 'GET', view);
-    res.writeHead(response.status, Object.fromEntries(response.headers));
-    res.end(await response.text());
-  };
-}
+} satisfies Plugin;
 
 export default defineConfig(({ command }) => ({
   plugins: [
     stylex.vite({ dev: command === 'serve', useCSSLayers: true, runtimeInjection: false }),
     svelte(),
     stylexStylesheet,
-    api(readDOMjudgeEnv()),
+    dashboardApi(),
   ],
 }));

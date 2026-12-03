@@ -1,20 +1,25 @@
 import { resolve } from 'node:path';
-import { dashboardResponse } from './domjudge';
-import { readDOMjudgeEnv } from './environment';
+import { createDashboardHandler, dashboardEndpoints, resolverPinHeader } from './domjudge';
+import { readServerEnv } from './environment';
 
 const dist = resolve(import.meta.dir, '../dist');
 const index = Bun.file(resolve(dist, 'index.html'));
 if (!(await index.exists())) throw new Error('請先執行 bun run build。');
 
 const routes = new Set(['/', '/scoreboard', '/resolver']);
-const domjudgeEnv = readDOMjudgeEnv();
+const readDashboard = createDashboardHandler(readServerEnv());
 const server = Bun.serve({
   hostname: Bun.env.HOST || '127.0.0.1',
   port: Number(Bun.env.PORT || 4173),
-  async fetch(request) {
+  async fetch(request, server) {
     const { pathname } = new URL(request.url);
-    if (pathname === '/api/live') return dashboardResponse(domjudgeEnv, request.method);
-    if (pathname === '/api/resolver') return dashboardResponse(domjudgeEnv, request.method, 'resolver');
+    const dashboardView = dashboardEndpoints.get(pathname);
+    if (dashboardView) return readDashboard({
+      method: request.method,
+      view: dashboardView,
+      pin: request.headers.get(resolverPinHeader) ?? undefined,
+      clientAddress: server.requestIP(request)?.address,
+    });
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } });
     }

@@ -1,6 +1,7 @@
 export interface Contest {
   name: string;
   startedAt: number | null;
+  hasStarted?: boolean;
   duration: number | null;
   endedAt: number | null;
   frozen: boolean;
@@ -30,11 +31,16 @@ export interface BoardProblem {
 export interface ProblemResult {
   judged: number;
   pending: number;
+  sealed?: number;
   solved: boolean;
   firstToSolve: boolean;
   time: number | null;
   runtime: number | null;
 }
+
+export const emptyProblemResult: Readonly<ProblemResult> = {
+  judged: 0, pending: 0, solved: false, firstToSolve: false, time: null, runtime: null,
+};
 
 export interface Submission {
   id: string;
@@ -45,6 +51,7 @@ export interface Submission {
   problem: string;
   language: string;
   time: string;
+  sealed?: boolean;
   verdict: string | null;
   verdictName: string | null;
   judgementId: string | null;
@@ -56,6 +63,7 @@ export interface Snapshot {
   contest: Contest;
   problems: BoardProblem[];
   rankings: Ranking[];
+  standingsMessage?: string;
   submissions: Submission[];
   totalSubmissions: number;
   pendingSubmissions: number;
@@ -66,6 +74,8 @@ export function clock(seconds: number) {
   return [Math.floor(whole / 3600), Math.floor(whole / 60) % 60, whole % 60]
     .map(part => String(part).padStart(2, '0')).join(':');
 }
+
+export const formatNumber = new Intl.NumberFormat('zh-TW').format;
 
 export const verdictLabels: Record<string, string> = {
   AC: '通過', WA: '答案錯誤', TLE: '超過時間限制', TL: '超過時間限制',

@@ -6,10 +6,11 @@ const keys = [
   'DOMJUDGE_USERNAME',
   'DOMJUDGE_PASSWORD',
   'DOMJUDGE_CONTEST_ID',
+  'RESOLVER_PIN',
 ];
 
-export function readDOMjudgeEnv(file = new URL('../.env', import.meta.url)) {
-  let values: Record<string, string> = {};
+export function readServerEnv(file = new URL('../.env', import.meta.url)) {
+  let values: ReturnType<typeof parseEnv> = {};
   try {
     values = parseEnv(readFileSync(file, 'utf8'));
   } catch (error) {
