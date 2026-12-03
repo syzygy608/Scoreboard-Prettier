@@ -1,0 +1,22 @@
+{
+  "name": "scoreline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "dev": "bun --bun vite",
+    "build": "bun --bun vite build",
+    "preview": "bun --bun vite preview",
+    "start": "bun server/index.ts"
+  },
+  "dependencies": {
+    "@stylexjs/stylex": "~0.19.0",
+    "svelte": "^5.0.0"
+  },
+  "devDependencies": {
+    "@stylexjs/unplugin": "~0.19.0",
+    "@sveltejs/vite-plugin-svelte": "^6.0.0",
+    "vite": "^7.0.0"
+  }
+}

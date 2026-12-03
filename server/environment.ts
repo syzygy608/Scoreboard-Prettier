@@ -1,0 +1,19 @@
+import { readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
+
+const keys = [
+  'DOMJUDGE_API_URL',
+  'DOMJUDGE_USERNAME',
+  'DOMJUDGE_PASSWORD',
+  'DOMJUDGE_CONTEST_ID',
+];
+
+export function readDOMjudgeEnv(file = new URL('../.env', import.meta.url)) {
+  let values: Record<string, string> = {};
+  try {
+    values = parseEnv(readFileSync(file, 'utf8'));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+  return Object.fromEntries(keys.map(key => [key, values[key] ?? process.env[key]]));
+}
