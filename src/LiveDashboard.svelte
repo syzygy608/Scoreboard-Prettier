@@ -9,12 +9,13 @@
   import { rankChanges } from './ranking';
   import { ui } from './styles';
 
-  let { title, snapshot, error, reducedMotion, addDemoSubmission }: {
+  let { title, snapshot, error, reducedMotion, addDemoSubmission, toggleDemoFreeze }: {
     title: string;
     snapshot: Snapshot | null;
     error: string;
     reducedMotion: boolean;
     addDemoSubmission?: () => void;
+    toggleDemoFreeze?: () => void;
   } = $props();
 
   const rankChangeMs = 6500;
@@ -119,7 +120,7 @@
 </div>
 
 <div {...ui.dashboardColumns}>
-  <Scoreboard {snapshot} {error} {moves} {reducedMotion} />
+  <Scoreboard {snapshot} {error} {moves} {reducedMotion} {toggleDemoFreeze} />
   <SubmissionFeed {snapshot} {error} {addDemoSubmission} />
 </div>
 

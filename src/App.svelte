@@ -53,6 +53,10 @@
     feed?.addDemoSubmission();
   }
 
+  function toggleDemoFreeze() {
+    feed?.toggleDemoFreeze();
+  }
+
   onMount(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const syncMotion = () => { reducedMotion = motion.matches; };
@@ -107,7 +111,9 @@
 
 <main {...ui.main}>
   {#if path === '/'}
-    <LiveDashboard title={dashboardTitle} {snapshot} {error} {reducedMotion} addDemoSubmission={mode === 'demo' ? addDemoSubmission : undefined} />
+    <LiveDashboard title={dashboardTitle} {snapshot} {error} {reducedMotion}
+      addDemoSubmission={mode === 'demo' ? addDemoSubmission : undefined}
+      toggleDemoFreeze={mode === 'demo' ? toggleDemoFreeze : undefined} />
   {:else if path === '/resolver'}
     <ResolverGate contest={snapshot?.contest} {reducedMotion} />
   {:else}

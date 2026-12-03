@@ -2,6 +2,7 @@ import { clock, emptyProblemResult, sortOrders, type ProblemResult, type Ranking
 import type { ResolverData, Reveal } from './resolver';
 
 type DemoTeam = Omit<Ranking, 'penalty' | 'problems'> & { penalty: number };
+type DemoRanking = DemoTeam & Pick<Ranking, 'problems'>;
 
 const teams: DemoTeam[] = [
   { id: '1', rank: 1, sortOrder: 0, name: 'Segmentation Folklore', solved: 7, penalty: 356 },
@@ -35,7 +36,7 @@ export function createDemo() {
     submission(245, teams[1], 'G', 'C++17', '02:14:57', 'AC', 16, 16),
     submission(244, teams[3], 'H', 'Java 21', '02:14:32', 'WA', 5, 12),
     submission(243, teams[0], 'I', 'C++17', '02:13:46', 'AC', 10, 10),
-    submission(242, teams[5], 'E', 'Python 3', '02:13:01', 'TLE', 3, 9),
+    submission(242, teams[5], 'G', 'Python 3', '02:13:01', 'TLE', 3, 9),
     submission(241, teams[2], 'F', 'C++17', '02:12:37', 'WA', 4, 12),
   ];
   let rankings = teams.map((team, index) => {
@@ -55,8 +56,8 @@ export function createDemo() {
     }));
     return { ...team, problems: cells };
   });
+  let freeze: { throughId: number; rankings: DemoRanking[] } | undefined;
   const outcomes = new Map([['247', 'AC'], ['246', 'WA']]);
-  const firstSolves = new Set<string>();
   for (const entry of submissions) {
     const team = rankings.find(row => row.id === entry.teamId);
     if (!team || entry.verdict === 'AC') continue;
@@ -67,36 +68,70 @@ export function createDemo() {
       .map(team => team.problems[problem.id])
       .filter(cell => cell?.solved)
       .sort((a, b) => (a.time ?? Infinity) - (b.time ?? Infinity))[0];
-    if (first) {
-      first.firstToSolve = true;
-      firstSolves.add(problem.id);
-    }
+    if (first) first.firstToSolve = true;
   }
 
   function read(): Snapshot {
+    const cutoff = freeze?.throughId ?? lastId;
+    const visible = submissions.map(entry => Number(entry.id) <= cutoff ? entry : {
+      ...entry, sealed: true, verdict: null, verdictName: null, judgementId: null, completed: null, total: null,
+    });
     return {
-      contest: { name: '北區大專程式競賽', startedAt, duration: 18000, endedAt: null, frozen: false },
+      contest: { name: '北區大專程式競賽', startedAt, duration: 18000, endedAt: null, frozen: Boolean(freeze) },
       problems,
-      rankings, submissions, totalSubmissions: lastId,
-      pendingSubmissions: submissions.filter(entry => !entry.verdict).length,
+      rankings: freeze?.rankings ?? rankings, submissions: visible, totalSubmissions: lastId,
+      pendingSubmissions: visible.filter(entry => !entry.sealed && !entry.verdict).length,
     };
+  }
+
+  function recordSubmission(rows: DemoRanking[], entry: Submission, status: 'pending' | 'sealed') {
+    return rows.map(row => {
+      if (row.id !== entry.teamId) return row;
+      const current = row.problems[entry.problem] ?? emptyProblemResult;
+      if (current.solved) return row;
+      return { ...row, problems: { ...row.problems, [entry.problem]: { ...current, [status]: (current[status] ?? 0) + 1 } } };
+    });
   }
 
   function add() {
     const next = lastId - 247;
-    const team = teams[(next + 5) % teams.length];
-    const problem = 'CDEFGHIJKL'[next % 10];
+    const availableTeams = rankings.filter(team => problems.some(problem => !team.problems[problem.id]?.solved));
+    const eligibleTeams = availableTeams.length ? availableTeams : rankings;
+    const team = eligibleTeams[(next + 5) % eligibleTeams.length];
+    const unsolved = problems.filter(problem => !team.problems[problem.id]?.solved);
+    const eligibleProblems = unsolved.length ? unsolved : problems;
+    const problem = eligibleProblems[next % eligibleProblems.length].id;
     const time = clock((Date.now() - startedAt) / 1000);
     const entry = submission(++lastId, team, problem, next % 3 ? 'C++17' : 'Python 3', time, null, 0, 8 + next % 8);
     outcomes.set(entry.id, ['AC', 'WA', 'AC', 'TLE', 'AC'][next % 5]);
     submissions = [entry, ...submissions.filter((entry, index) => index < 39 || !entry.verdict)];
-    rankings = rankings.map(row => {
-      if (row.id !== entry.teamId) return row;
-      const current = row.problems[entry.problem] ?? emptyProblemResult;
-      if (current.solved) return row;
-      return { ...row, problems: { ...row.problems, [entry.problem]: { ...current, pending: current.pending + 1 } } };
-    });
+    rankings = recordSubmission(rankings, entry, 'pending');
+    if (freeze) freeze.rankings = recordSubmission(freeze.rankings, entry, 'sealed');
     return read();
+  }
+
+  function recordVerdict(rows: DemoRanking[], entry: Submission, verdict: string) {
+    const time = contestMinutes(entry.time);
+    const accepted = verdict === 'AC';
+    const firstToSolve = accepted && !rows.some(team => team.problems[entry.problem]?.solved);
+    const groupRanks = sortOrders.map(() => 0);
+
+    return rows.map(team => {
+      if (team.id !== entry.teamId) return team;
+      const current = team.problems[entry.problem] ?? emptyProblemResult;
+      if (current.solved) return team;
+      const result = {
+        ...current, solved: accepted, firstToSolve, time: accepted ? time : null,
+        judged: current.judged + 1, pending: accepted ? 0 : Math.max(0, current.pending - 1),
+        sealed: accepted ? undefined : current.sealed,
+      };
+      return {
+        ...team, solved: team.solved + Number(accepted),
+        penalty: team.penalty + (accepted ? time + 20 * current.judged : 0),
+        problems: { ...team.problems, [entry.problem]: result },
+      };
+    }).sort((a, b) => a.sortOrder - b.sortOrder || b.solved - a.solved || a.penalty - b.penalty)
+      .map(team => ({ ...team, rank: ++groupRanks[team.sortOrder] }));
   }
 
   function tick() {
@@ -107,32 +142,23 @@ export function createDemo() {
       const completed = Math.min(target, (entry.completed ?? 0) + 1);
       if (completed < target) return { ...entry, completed };
       outcomes.delete(entry.id);
-      const time = contestMinutes(entry.time);
-      const groupRanks = sortOrders.map(() => 0);
-      rankings = rankings.map(team => {
-        if (team.id !== entry.teamId) return team;
-        const current = team.problems[entry.problem] ?? emptyProblemResult;
-        if (current.solved) return team;
-        const accepted = outcome === 'AC';
-        const firstToSolve = accepted && !firstSolves.has(entry.problem);
-        if (accepted) firstSolves.add(entry.problem);
-        const result = {
-          ...current, solved: accepted, firstToSolve, time: accepted ? time : null,
-          judged: current.judged + 1, pending: Math.max(0, current.pending - 1),
-        };
-        return {
-          ...team, solved: team.solved + Number(accepted),
-          penalty: team.penalty + (accepted ? time + 20 * current.judged : 0),
-          problems: { ...team.problems, [entry.problem]: result },
-        };
-      }).sort((a, b) => a.sortOrder - b.sortOrder || b.solved - a.solved || a.penalty - b.penalty)
-        .map(team => ({ ...team, rank: ++groupRanks[team.sortOrder] }));
+      rankings = recordVerdict(rankings, entry, outcome);
+      if (freeze && Number(entry.id) <= freeze.throughId) freeze.rankings = recordVerdict(freeze.rankings, entry, outcome);
       return { ...entry, completed, verdict: outcome };
     });
     return read();
   }
 
-  return { read, add, tick };
+  function toggleFreeze() {
+    if (freeze) {
+      freeze = undefined;
+      return read();
+    }
+    freeze = { throughId: lastId, rankings };
+    return add();
+  }
+
+  return { read, add, tick, toggleFreeze };
 }
 
 export function createResolverDemo(): ResolverData {

@@ -25,6 +25,10 @@ export function connectContestFeed({ onSnapshot, onError }: FeedListeners) {
     if (demo) onSnapshot(demo.add(), 'demo');
   }
 
+  function toggleDemoFreeze() {
+    if (demo) onSnapshot(demo.toggleFreeze(), 'demo');
+  }
+
   function startDemo() {
     const simulation = createDemo();
     demo = simulation;
@@ -60,6 +64,7 @@ export function connectContestFeed({ onSnapshot, onError }: FeedListeners) {
 
   return {
     addDemoSubmission,
+    toggleDemoFreeze,
     disconnect() {
       controller.abort();
       clearTimeout(pollTimer);

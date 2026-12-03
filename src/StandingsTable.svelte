@@ -147,9 +147,10 @@
               {@const result = describeResult(team.problems[problem.id])}
               {@const highlighted = spotlight?.teamId === team.id && spotlight?.problemId === problem.id}
               {@const revealing = flashing && highlighted}
+              {@const frozenWaiting = mode === 'frozen' && (result.kind === 'sealed' || result.kind === 'pending')}
               <td {...board.cell('problem', raised)} aria-label={result.label} title={result.label}
                 data-revealing={revealing ? '' : undefined}>
-                <span {...board.result(result.kind, false, highlighted, revealing)} data-result={result.kind} aria-hidden="true"
+                <span {...board.result(result.kind, false, highlighted, revealing, frozenWaiting)} data-result={result.kind} aria-hidden="true"
                   onanimationend={revealing ? onRevealEnd : undefined}>
                   {#if result.kind === 'empty'}
                     <span>{result.value}</span>

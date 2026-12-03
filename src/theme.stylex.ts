@@ -35,9 +35,9 @@ export const verdict = stylex.defineVars({
   rejected: '#892c43',
   rejectedSurface: '#ffe4e9',
   rejectedLine: '#cb7b89',
-  sealed: '#624483',
-  sealedSurface: '#eee5f8',
-  sealedLine: '#a18cd1',
+  sealed: '#083d66',
+  sealedSurface: '#afdfff',
+  sealedLine: '#1972ae',
 });
 
 export const order = stylex.defineVars({

@@ -26,6 +26,11 @@ const cellFlash = stylex.keyframes({
   },
 });
 
+const frozenPulse = stylex.keyframes({
+  '0%, 100%': { boxShadow: 'inset 0 0 0 2px transparent' },
+  '50%': { boxShadow: 'inset 0 0 0 2px currentColor' },
+});
+
 const styles = stylex.create({
   panel: {
     boxSizing: 'border-box', marginTop: 17, overflow: 'hidden',
@@ -128,6 +133,12 @@ const styles = stylex.create({
     animationIterationCount: flashPulses,
     animationTimingFunction: 'ease-in-out',
   },
+  frozenWaiting: {
+    animationName: { default: frozenPulse, [reducedMotion]: 'none' },
+    animationDuration: '1.6s',
+    animationIterationCount: 'infinite',
+    animationTimingFunction: 'ease-in-out',
+  },
   first: { backgroundColor: verdict.first, borderColor: verdict.first, color: theme.nightInk },
   passed: { backgroundColor: verdict.acceptedSurface, borderColor: verdict.acceptedLine, color: verdict.accepted },
   pending: { backgroundColor: verdict.pendingSurface, borderColor: verdict.pendingLine, color: verdict.pending },
@@ -180,7 +191,8 @@ export const board = {
     column === 'solved' && styles.solved, column === 'penalty' && styles.penalty,
     column === 'problem' && styles.problemCell,
   ),
-  result: (kind: keyof typeof resultStyles, isSwatch = false, spotlight = false, flashing = false) => stylex.attrs(
+  result: (kind: keyof typeof resultStyles, isSwatch = false, spotlight = false, flashing = false, frozenWaiting = false) => stylex.attrs(
     isSwatch ? styles.swatch : styles.cellBox, resultStyles[kind], spotlight && styles.spotlight, flashing && styles.flashing,
+    frozenWaiting && styles.frozenWaiting,
   ),
 };

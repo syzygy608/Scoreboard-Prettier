@@ -6,11 +6,12 @@
   import { formatNumber, sortOrders, type Snapshot } from './model';
   import { rankTogether } from './ranking';
 
-  let { snapshot, error, moves, reducedMotion }: {
+  let { snapshot, error, moves, reducedMotion, toggleDemoFreeze }: {
     snapshot: Snapshot | null;
     error: string;
     moves: Record<string, number>;
     reducedMotion: boolean;
+    toggleDemoFreeze?: () => void;
   } = $props();
 
   let query = $state('');
@@ -57,6 +58,12 @@
         <Icon name="search" size={17} />
         <input {...board.input} type="search" placeholder="搜尋隊伍" aria-label="搜尋隊伍" bind:value={query} />
       </label>
+      {#if toggleDemoFreeze}
+        <button {...ui.button} type="button" onclick={toggleDemoFreeze}>
+          <Icon name={snapshot?.contest.frozen ? 'unlock' : 'lock'} size={16} />
+          {snapshot?.contest.frozen ? '解除封榜' : '模擬封榜'}
+        </button>
+      {/if}
     </div>
   </div>
   {#if groups.length}
