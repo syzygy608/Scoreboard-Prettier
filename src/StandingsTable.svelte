@@ -105,7 +105,12 @@
         {#each problems as problem (problem.id)}
           <th scope="col" {...board.heading('problem')} title={problem.name ?? undefined}
             aria-label={problem.name ? '題目 ' + problem.label + ' ' + problem.name : '題目 ' + problem.label}>
-            <span {...board.problemLabel}>{problem.label}</span>
+            <span {...board.problemLabel}>
+              {#if problem.balloonColor}
+                <span {...board.balloonDot(problem.balloonColor)} aria-hidden="true"></span>
+              {/if}
+              <span>{problem.label}</span>
+            </span>
           </th>
         {/each}
       </tr>

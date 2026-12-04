@@ -20,7 +20,14 @@ export interface Judgement {
 }
 export interface Run { id: Id; judgement_id: Id; ordinal?: number; judgement_type_id?: string | null }
 export interface Team { id: Id; name: string; display_name?: string; group_ids?: Id[]; hidden?: boolean }
-export interface Problem { id: Id; label: string; name?: string; ordinal?: number; test_data_count?: number }
+export interface Problem {
+  id: Id;
+  label: string;
+  name?: string;
+  ordinal?: number;
+  test_data_count?: number;
+  rgb?: string | null;
+}
 export interface Named { id: Id; name: string }
 export interface Group { id: Id; sortorder?: number; hidden?: boolean }
 export interface ContestDto {

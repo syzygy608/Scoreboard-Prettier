@@ -112,11 +112,16 @@ const styles = stylex.create({
   },
   groupCount: { marginLeft: 7, color: order.ink, fontWeight: 650, fontSize: '.8rem' },
   problemLabel: {
-    display: 'inline-grid', placeItems: 'center', minWidth: 24, minHeight: 23, paddingInline: 4,
-    boxSizing: 'border-box', borderWidth: 1, borderStyle: 'solid', borderColor: theme.line, borderRadius: 4, backgroundColor: theme.surface,
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4,
+    minWidth: 24, minHeight: 23, maxWidth: '100%', paddingInline: 4,
+    boxSizing: 'border-box', borderWidth: 1, borderStyle: 'solid', borderColor: theme.line, borderRadius: 4,
     color: theme.accent, fontFamily: theme.mono, fontSize: '.87rem', fontWeight: 750,
     whiteSpace: 'normal', overflowWrap: 'anywhere',
   },
+  balloonDot: (color: string) => ({
+    flexShrink: 0, width: 7, height: 7, boxSizing: 'border-box', borderRadius: '50%',
+    borderWidth: 1, borderStyle: 'solid', borderColor: 'rgba(0, 0, 0, .45)', backgroundColor: color,
+  }),
   problemCell: { padding: '3px 3px', textAlign: 'center' },
   cellBox: {
     display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
@@ -175,6 +180,7 @@ export const board = {
   groupHeader: stylex.attrs(styles.groupHeader),
   groupCount: stylex.attrs(styles.groupCount),
   problemLabel: stylex.attrs(styles.problemLabel),
+  balloonDot: (color: string) => stylex.attrs(styles.balloonDot(color)),
   resultTime: stylex.attrs(styles.resultTime),
   choice: (current: boolean) => stylex.attrs(styles.choice, current && styles.current),
   table: (problemCount: number) => stylex.attrs(styles.table(

@@ -2,7 +2,7 @@ import { fetchDashboard } from './dashboardApi';
 import { createDemo } from './demo';
 import type { Snapshot } from './model';
 
-const pollDelayMs = 2500;
+const pollDelayMs = 500;
 const demoTickMs = 850;
 const demoSubmissionMs = 14500;
 

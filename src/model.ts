@@ -26,6 +26,7 @@ export interface BoardProblem {
   id: string;
   label: string;
   name: string | null;
+  balloonColor?: string;
 }
 
 export interface ProblemResult {

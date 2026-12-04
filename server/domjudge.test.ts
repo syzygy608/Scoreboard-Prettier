@@ -30,6 +30,7 @@ test('live rankings and submissions conceal jury results until DOMjudge thaws', 
   const env = {
     DOMJUDGE_API_URL: 'https://domjudge.invalid/api/v4',
     DOMJUDGE_USERNAME: 'test', DOMJUDGE_PASSWORD: 'test', DOMJUDGE_CONTEST_ID: 'contest',
+    PROBLEM_BALLOON_COLORS: '{"A":"#ffffff","B":"invalid"}',
     RESOLVER_PIN: '001234',
   };
   const readDashboard = createDashboardHandler(env);
@@ -44,7 +45,14 @@ test('live rankings and submissions conceal jury results until DOMjudge thaws', 
         name: 'Freeze test', start_time: time(0), duration: '02:00:00', scoreboard_freeze_duration: '01:00:00', penalty_time: 20,
       });
       case 'teams': return Response.json([{ id: 'a', name: 'Alpha' }, { id: 'b', name: 'Beta', hidden: true }]);
-      case 'problems': return Response.json([{ id: 'A', label: 'A', test_data_count: 8 }, { id: 'B', label: 'B', test_data_count: 6 }]);
+      case 'problems': return Response.json([
+        { id: 'A', label: 'A1', test_data_count: 8, rgb: '#123456' },
+        { id: 'B', label: 'B', test_data_count: 6, rgb: '#fff000fff' },
+        { id: 'C', label: 'C', rgb: 'invalid' },
+        { id: 'D', label: 'D', rgb: '#f04' },
+        { id: 'E', label: 'E', rgb: null },
+        { id: 'F', label: 'F', rgb: '#2563eb' },
+      ]);
       case 'languages': return Response.json([{ id: 'cpp', name: 'C++' }]);
       case 'judgement-types': return Response.json([{ id: 'AC', name: 'Accepted' }]);
       case 'groups': return Response.json([]);
@@ -84,7 +92,14 @@ test('live rankings and submissions conceal jury results until DOMjudge thaws', 
     state.started = time(0);
     const before = await readLive();
     expect(before.contest.hasStarted).toBe(true);
-    expect(before.problems.map(problem => problem.id)).toEqual(['A', 'B']);
+    expect(before.problems).toEqual([
+      { id: 'A', label: 'A1', name: null, balloonColor: '#ffffff' },
+      { id: 'B', label: 'B', name: null, balloonColor: '#ff00ff' },
+      { id: 'C', label: 'C', name: null },
+      { id: 'D', label: 'D', name: null, balloonColor: '#f04' },
+      { id: 'E', label: 'E', name: null },
+      { id: 'F', label: 'F', name: null, balloonColor: '#2563eb' },
+    ]);
     expect(before.contest.frozen).toBe(false);
     expect(before.rankings.map(team => [team.id, team.rank, team.solved])).toEqual([['a', 1, 1], ['b', 2, 0]]);
 
@@ -122,6 +137,7 @@ test('live rankings and submissions conceal jury results until DOMjudge thaws', 
     const { data: resolver } = await response.json() as { data: ResolverStatus };
     expect(resolver.status).toBe('ready');
     if (resolver.status !== 'ready') throw new Error('Expected resolver data');
+    expect(resolver.data.problems).toEqual(before.problems);
     expect(resolver.data.final[0]).toMatchObject({ id: 'b', solved: 2, rank: 1 });
     expect((await readLive()).rankings[0]).toMatchObject({ id: 'a', solved: 1, rank: 1 });
 

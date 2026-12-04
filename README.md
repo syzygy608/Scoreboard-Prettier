@@ -30,11 +30,20 @@ cp .env.example .env
 | `DOMJUDGE_USERNAME` | 有 API 存取權的管理員帳號 |
 | `DOMJUDGE_PASSWORD` | 管理員密碼 |
 | `DOMJUDGE_CONTEST_ID` | `GET /api/v4/contests` 回傳的 `id` |
+| `PROBLEM_BALLOON_COLORS` | 選填，手動覆蓋題號旁的氣球色點 |
 | `RESOLVER_PIN` | 開版區密碼 |
 
-瀏覽器同源讀取 `/api/live`。伺服器按照 CCUPC 的 DOMjudge API v4 規格，使用 HTTP Basic Auth 讀取 `/api/v4/contests/{cid}` 下的 `submissions`、`judgements`、`runs` 與裁判版 `scoreboard`。DOMjudge 帳密留在伺服器。正式開榜的 `/api/resolver` 會在 PIN 驗證通過、比賽結束且評測完成後提供完整結果。 [CCUPC API 文件](https://ccupc.cs.ccu.edu.tw/api/doc)
+即時榜和開榜會使用 `GET /api/v4/contests/{cid}/problems` 回傳的 `rgb` 氣球色碼。如需手動覆蓋，可以用同一個 API 回傳的題目 `id` 搭配 `#RRGGBB` 色碼，在 `.env` 加入設定後重新啟動。
 
-瀏覽器約每 2.5 秒更新一次。取得測資完成數與總數時，評測條會顯示實際進度。缺少詳細資料時，評測條使用不定進度樣式，直到收到判決。可公開的 AC 會保留在提交列表，並另外向上飛出提示。
+```dotenv
+PROBLEM_BALLOON_COLORS='{"12":"#2563eb","13":"#f97316"}'
+```
+
+沒有有效色碼的題目只顯示題號。未連接 DOMjudge 的演練使用示範配色。
+
+瀏覽器同源讀取 `/api/live`。伺服器按照 DOMjudge API v4 規格，使用 HTTP Basic Auth 讀取 `/api/v4/contests/{cid}` 下的 `submissions`、`judgements`、`runs` 與裁判版 `scoreboard`。DOMjudge 帳密留在伺服器。正式開榜的 `/api/resolver` 會在 PIN 驗證通過、比賽結束且評測完成後提供完整結果。
+
+即時模式下，瀏覽器每次請求結束後等 0.5 秒再檢查提交與評測進度。取得測資完成數與總數時，評測條會顯示實際進度。缺少詳細資料時，評測條使用不定進度樣式，直到收到判決。可公開的 AC 會保留在提交列表，並另外向上飛出提示。
 
 開賽前，如果 DOMjudge 提供預定開始時間，時鐘會倒數。看板會隱藏題數、逐題欄位和提交內容，等 DOMjudge 回報開賽後才顯示。
 

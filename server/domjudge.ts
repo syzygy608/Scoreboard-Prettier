@@ -11,7 +11,7 @@ import { reconstructResolver } from './resolver';
 import { createResolverAccess } from './resolverAccess';
 
 const metadataTtlMs = 30_000;
-const snapshotTtlMs = 1800;
+const snapshotTtlMs = 500;
 const recentSubmissionLimit = 40;
 
 type DashboardView = 'live' | 'resolver';
@@ -37,7 +37,36 @@ function byId<T extends { id: Id }>(entries: T[]) {
   return new Map(entries.map(entry => [String(entry.id), entry]));
 }
 
-function createSource(config: Config) {
+function readBalloonColors(value: string | undefined) {
+  const colors = new Map<string, string>();
+  if (!value?.trim()) return colors;
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return colors;
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return colors;
+
+  for (const [id, color] of Object.entries(parsed)) {
+    if (typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) colors.set(id, color);
+  }
+  return colors;
+}
+
+function apiBalloonColor(rgb: Problem['rgb']) {
+  if (typeof rgb !== 'string') return undefined;
+  if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(rgb)) return rgb;
+
+  // DOMjudge also accepts 12-bit RGB channels. Convert those to CSS hex color.
+  const channels = /^#([0-9a-f]{3})([0-9a-f]{3})([0-9a-f]{3})$/i.exec(rgb);
+  if (channels) return '#' + channels.slice(1).map(channel =>
+    Math.round(parseInt(channel, 16) * 255 / 4095).toString(16).padStart(2, '0'),
+  ).join('');
+}
+
+function createSource(config: Config, balloonColors: ReadonlyMap<string, string>) {
   const { get, readContest } = createDOMjudgeApi(config);
   const getMetadata = cacheFor(metadataTtlMs, readMetadata);
   const getScoringRules = cacheFor(metadataTtlMs, readScoringRules);
@@ -166,10 +195,11 @@ function createSource(config: Config) {
       [...problems.values()].sort((a, b) =>
         (a.ordinal ?? Infinity) - (b.ordinal ?? Infinity) ||
         a.label.localeCompare(b.label, undefined, { numeric: true }),
-      ).map(problem => [
-        String(problem.id),
-        { id: String(problem.id), label: problem.label || String(problem.id), name: problem.name ?? null },
-      ]),
+      ).map(problem => {
+        const id = String(problem.id);
+        const balloonColor = balloonColors.get(id) ?? apiBalloonColor(problem.rgb);
+        return [id, { id, label: problem.label || id, name: problem.name ?? null, balloonColor }];
+      }),
     );
     const juryRankings = rows.map(row => {
       const cells = Object.fromEntries((row.problems ?? []).map(cell => {
@@ -294,7 +324,7 @@ export function createDashboardHandler(env: DOMjudgeEnv) {
       if (!readSource) {
         const config = contestConfig(env);
         if (!config) return Response.json({ mode: 'demo' }, { headers });
-        readSource = cacheFor(snapshotTtlMs, createSource(config));
+        readSource = cacheFor(snapshotTtlMs, createSource(config, readBalloonColors(env.PROBLEM_BALLOON_COLORS)));
       }
       const source = await readSource();
       const data = view === 'resolver' ? await source.readResolver() : source.snapshot;

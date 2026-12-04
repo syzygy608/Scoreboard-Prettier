@@ -15,7 +15,13 @@ const teams: DemoTeam[] = [
   { id: '8', rank: 3, sortOrder: 1, hidden: true, name: 'No Time to Compile', solved: 4, penalty: 237 },
 ];
 
-const problems = Array.from('ABCDEFGHIJKL', label => ({ id: label, label, name: null }));
+const balloonColors = [
+  '#2563eb', '#f97316', '#9333ea', '#22c55e', '#ef4444', '#fde047',
+  '#06b6d4', '#ec4899', '#ffffff', '#854d0e', '#78716c', '#1e293b',
+];
+const problems = Array.from('ABCDEFGHIJKL', (label, index) => ({
+  id: label, label, name: null, balloonColor: balloonColors[index],
+}));
 const solvedProblems = ['ABCDEGI', 'ABCDGH', 'ABCDEG', 'ABCDEG', 'ABCDE', 'ABCDF', 'ABDE', 'ABDF'];
 
 function submission(id: number, team: DemoTeam, problem: string, language: string, time: string, verdict: string | null, completed: number, total: number): Submission {
